@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Оценка коллег — демо-макет</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f4f6f8; color: #1f2937; font-size: 16px; line-height: 1.5;
+  }
+  .demo-banner {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: #fef3c7; color: #92400e; text-align: center;
+    padding: 8px 12px; font-size: 13px; font-weight: 600;
+    border-bottom: 1px solid #fcd34d;
+  }
+  .app { max-width: 720px; margin: 0 auto; padding: 56px 16px 16px; }
+  .card {
+    background: #fff; border-radius: 12px; padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06); margin-bottom: 16px;
+  }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  h2 { font-size: 20px; margin: 0 0 4px; }
+  .muted { color: #6b7280; font-size: 14px; }
+  .btn {
+    display: inline-block; border: 0; border-radius: 8px; padding: 12px 20px;
+    font-size: 16px; cursor: pointer; font-weight: 500;
+  }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-secondary { background: #e5e7eb; color: #1f2937; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .progress-bar {
+    position: sticky; top: 44px; z-index: 10;
+    background: #fff; border-bottom: 1px solid #e5e7eb;
+    padding: 10px 16px; margin: -16px -16px 16px;
+  }
+  .progress-info {
+    display: flex; justify-content: space-between;
+    font-size: 14px; color: #6b7280; margin-bottom: 6px;
+  }
+  .progress-track { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #2563eb; width: 0; transition: width .3s; }
+
+  .question { margin-bottom: 24px; }
+  .question-text { font-weight: 500; margin-bottom: 10px; }
+  .scale { display: flex; gap: 6px; flex-wrap: wrap; }
+  .scale label {
+    flex: 1 1 0; min-width: 44px; text-align: center;
+    border: 1.5px solid #d1d5db; border-radius: 8px;
+    padding: 10px 4px; cursor: pointer; user-select: none;
+    font-weight: 500; transition: all .15s;
+  }
+  .scale input { display: none; }
+  .scale label:has(input:checked) {
+    background: #2563eb; border-color: #2563eb; color: #fff;
+  }
+  .scale label.na:has(input:checked) {
+    background: #6b7280; border-color: #6b7280; color: #fff;
+  }
+  .scale-legend {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: #9ca3af; margin-top: 4px;
+  }
+  textarea {
+    width: 100%; min-height: 60px; border: 1.5px solid #d1d5db;
+    border-radius: 8px; padding: 10px; font-family: inherit; font-size: 15px;
+    resize: vertical;
+  }
+  textarea:focus { outline: none; border-color: #2563eb; }
+
+  .card-header { margin-bottom: 16px; }
+  .card-header .block-name {
+    font-size: 13px; text-transform: uppercase; letter-spacing: .5px;
+    color: #2563eb; font-weight: 600; margin-bottom: 4px;
+  }
+  .card-header h2 { font-size: 20px; margin-bottom: 2px; }
+
+  .actions { display: flex; gap: 10px; justify-content: space-between; margin-top: 16px; }
+
+  .summary-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f3f4f6; }
+  .summary-block { font-weight: 600; margin: 16px 0 6px; font-size: 15px; }
+  .warn { background: #fef3c7; border-radius: 8px; padding: 12px; font-size: 14px; margin: 16px 0; color: #92400e; }
+
+  .thanks { text-align: center; padding: 40px 20px; }
+  .check { font-size: 48px; color: #16a34a; margin-bottom: 12px; }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="demo-banner">Демонстрационный макет — ответы не сохраняются</div>
+
+<div class="app">
+
+  <!-- ЭКРАН 1: СТАРТ -->
+  <div id="screen-start" class="card" style="text-align:center; padding:40px 20px;">
+    <h1>Оценка коллег</h1>
+    <p class="muted">Опрос занимает около 20 минут.<br>Можно прервать и вернуться позже по этой же ссылке.</p>
+    <button class="btn btn-primary" onclick="start()" style="margin-top:16px;">Начать опрос</button>
+  </div>
+
+  <!-- ЭКРАН 2: ОПРОС -->
+  <div id="screen-survey" class="hidden">
+    <div class="progress-bar">
+      <div class="progress-info">
+        <span id="progress-text">Раздел 1 из 3 · Сотрудник 1 из 6</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+    <div id="employee-card"></div>
+  </div>
+
+  <!-- ЭКРАН 3: СВОДКА -->
+  <div id="screen-summary" class="hidden card">
+    <h1>Проверьте перед отправкой</h1>
+    <p class="muted" id="summary-count"></p>
+    <div id="summary-list"></div>
+    <div class="warn">⚠ После отправки изменить ответы нельзя.</div>
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="backToSurvey()">← Назад</button>
+      <button class="btn btn-primary" onclick="submitSurvey()">Отправить</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 4: СПАСИБО -->
+  <div id="screen-thanks" class="hidden card thanks">
+    <div class="check">✓</div>
+    <h1>Спасибо, ответы отправлены.</h1>
+    <p class="muted">Ваши оценки получила комиссия.<br>Результаты будут использованы только в обезличенном виде.</p>
+  </div>
+
+</div>
+
+<script>
+// ===== ДАННЫЕ ДЛЯ МАКЕТА =====
+const QUESTIONS = {
+  "Сметный отдел": [
+    "Точность и качество смет",
+    "Соблюдение сроков подготовки смет",
+    "Прозрачность и понятность расчётов",
+    "Корректная работа с изменениями",
+    "Оперативность ответов на запросы",
+    "Полнота учёта исходных данных",
+    "Соблюдение нормативов и регламентов",
+    "Аккуратность документации",
+    "Готовность объяснять расчёты",
+    "Конструктивное взаимодействие с другими отделами"
+  ],
+  "Руководство": [
+    "Ставит понятные задачи и сроки",
+    "Своевременно даёт обратную связь",
+    "Принимает решения в рамках ответственности",
+    "Справедливо распределяет нагрузку",
+    "Поддерживает инициативу сотрудников",
+    "Помогает устранять блокеры в работе",
+    "Соблюдает договорённости",
+    "Конструктивен в критике",
+    "Способствует развитию сотрудников",
+    "Соблюдает этику и уважительную коммуникацию"
+  ]
+};
+
+const BLOCKS = [
+  {
+    name: "Сметный отдел",
+    employees: [
+      { id: "e1", name: "Петрова Светлана", position: "Ведущий инженер-сметчик" },
+      { id: "e2", name: "Громова Марина", position: "Инженер-сметчик" }
+    ]
+  },
+  {
+    name: "Руководство",
+    employees: [
+      { id: "e3", name: "Смирнов Пётр", position: "Начальник отдела" },
+      { id: "e4", name: "Смирнова Алина", position: "Заместитель начальника" }
+    ]
+  }
+];
+
+// ===== СОСТОЯНИЕ =====
+let state = {
+  flat: [],
+  current: 0,
+  answers: {}
+};
+
+function buildFlat() {
+  state.flat = [];
+  BLOCKS.forEach(block => {
+    block.employees.forEach(emp => {
+      state.flat.push({ block: block.name, employee: emp });
+    });
+  });
+}
+
+// ===== СТАРТ =====
+function start() {
+  buildFlat();
+  state.current = 0;
+  state.answers = {};
+  document.getElementById("screen-start").classList.add("hidden");
+  document.getElementById("screen-survey").classList.remove("hidden");
+  renderEmployee();
+}
+
+// ===== РЕНДЕР КАРТОЧКИ =====
+function renderEmployee() {
+  const item = state.flat[state.current];
+  const qs = QUESTIONS[item.block];
+  const emp = item.employee;
+  const card = document.getElementById("employee-card");
+
+  let html = '<div class="card">';
+  html += '<div class="card-header">';
+  html += `<div class="block-name">${item.block}</div>`;
+  html += `<h2>${emp.name}</h2>`;
+  html += `<div class="muted">${emp.position}</div>`;
+  html += '</div>';
+
+  qs.forEach((q, i) => {
+    const key = `${item.block}|${emp.id}|${i}`;
+    const saved = state.answers[key] || {};
+    html += '<div class="question">';
+    html += `<div class="question-text">${i+1}. ${q}</div>`;
+    html += '<div class="scale">';
+    for (let v = 1; v <= 5; v++) {
+      const checked = saved.value === v ? 'checked' : '';
+      html += `<label><input type="radio" name="q${i}" value="${v}" ${checked} onchange="setAnswer('${key}', ${v})"><span>${v}</span></label>`;
+    }
+    const naChecked = saved.na ? 'checked' : '';
+    html += `<label class="na"><input type="radio" name="q${i}" value="na" ${naChecked} onchange="setAnswer('${key}', 'na')"><span>Нет опыта</span></label>`;
+    html += '</div>';
+    html += '<div class="scale-legend"><span>совсем не согласен</span><span>полностью согласен</span></div>';
+    html += '</div>';
+  });
+
+  const ckey = `${item.block}|${emp.id}|comment`;
+  html += '<div class="question">';
+  html += '<div class="question-text">Комментарий (необязательно)</div>';
+  html += `<textarea oninput="setComment('${ckey}', this.value)">${state.answers[ckey] || ''}</textarea>`;
+  html += '</div>';
+
+  html += '<div class="actions">';
+  html += '<button class="btn btn-secondary" onclick="prev()" ' + (state.current === 0 ? 'disabled' : '') + '>← Назад</button>';
+  html += '<div>';
+  html += '<button class="btn btn-secondary" onclick="skipEmployee()">Пропустить</button> ';
+  html += '<button class="btn btn-primary" onclick="next()">Далее →</button>';
+  html += '</div>';
+  html += '</div>';
+  html += '</div>';
+
+  card.innerHTML = html;
+  updateProgress();
+  window.scrollTo(0, 0);
+}
+
+// ===== ОТВЕТЫ =====
+function setAnswer(key, value) {
+  if (!state.answers[key]) state.answers[key] = {};
+  if (value === 'na') { state.answers[key].na = true; delete state.answers[key].value; }
+  else { state.answers[key].value = value; delete state.answers[key].na; }
+}
+
+function setComment(key, text) {
+  if (!state.answers[key]) state.answers[key] = {};
+  state.answers[key].comment = text;
+}
+
+// ===== НАВИГАЦИЯ =====
+function next() {
+  if (state.current < state.flat.length - 1) {
+    state.current++;
+    renderEmployee();
+  } else {
+    showSummary();
+  }
+}
+
+function prev() {
+  if (state.current > 0) {
+    state.current--;
+    renderEmployee();
+  }
+}
+
+function skipEmployee() {
+  next();
+}
+
+// ===== ПРОГРЕСС =====
+function updateProgress() {
+  const total = state.flat.length;
+  const cur = state.current + 1;
+  const item = state.flat[state.current];
+  const blockIdx = BLOCKS.findIndex(b => b.name === item.block) + 1;
+  const inBlock = BLOCKS[blockIdx-1].employees.findIndex(e => e.id === item.employee.id) + 1;
+
+  document.getElementById("progress-text").textContent =
+    `Раздел ${blockIdx} из ${BLOCKS.length} · Сотрудник ${inBlock} из ${BLOCKS[blockIdx-1].employees.length}`;
+
+  const pct = Math.round((cur - 1) / total * 100);
+  document.getElementById("progress-pct").textContent = pct + "%";
+  document.getElementById("progress-fill").style.width = pct + "%";
+}
+
+// ===== СВОДКА =====
+function showSummary() {
+  document.getElementById("screen-survey").classList.add("hidden");
+  document.getElementById("screen-summary").classList.remove("hidden");
+
+  let assessed = 0, skipped = 0;
+  const byBlock = {};
+
+  state.flat.forEach(item => {
+    const qs = QUESTIONS[item.block];
+    let sum = 0, count = 0;
+    qs.forEach((_, i) => {
+      const ans = state.answers[`${item.block}|${item.employee.id}|${i}`];
+      if (ans && ans.value) { sum += ans.value; count++; }
+    });
+    if (count > 0) {
+      assessed++;
+      if (!byBlock[item.block]) byBlock[item.block] = [];
+      byBlock[item.block].push({ name: item.employee.name, avg: (sum/count).toFixed(1), count });
+    } else {
+      skipped++;
+    }
+  });
+
+  document.getElementById("summary-count").textContent =
+    `Оценено сотрудников: ${assessed} из ${state.flat.length}. Пропущено: ${skipped}.`;
+
+  let html = '';
+  Object.keys(byBlock).forEach(block => {
+    html += `<div class="summary-block">${block}</div>`;
+    byBlock[block].forEach(r => {
+      html += `<div class="summary-row"><span>• ${r.name}</span><span>средний ${r.avg} (${r.count} отв.)</span></div>`;
+    });
+  });
+  document.getElementById("summary-list").innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+function backToSurvey() {
+  document.getElementById("screen-summary").classList.add("hidden");
+  document.getElementById("screen-survey").classList.remove("hidden");
+  renderEmployee();
+}
+
+function submitSurvey() {
+  document.getElementById("screen-summary").classList.add("hidden");
+  document.getElementById("screen-thanks").classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
